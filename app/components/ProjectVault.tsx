@@ -282,23 +282,26 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
       className="py-20 px-4 md:px-6 max-w-7xl mx-auto w-full scroll-mt-20"
     >
       {/* Section Heading aligned exactly with other portfolio sections */}
-      <div className="mb-10">
-        <motion.h2
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          className="text-3xl md:text-4xl font-bold animated-gradient-text"
-        >
-          Project Vault
-        </motion.h2>
-        <p className="text-slate-400 text-sm mt-2">
+      <div className="mb-10 max-w-5xl mx-auto">
+        <div className="flex items-center gap-2.5 mb-2">
+          <span className="w-2 h-2 rounded-full bg-[#e11d2a]" />
+          <motion.h2
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="text-2xl md:text-3xl font-bold text-white tracking-tight"
+          >
+            Project Vault
+          </motion.h2>
+        </div>
+        <p className="text-slate-400 text-sm md:text-base pl-4.5">
           Click the sides or swipe to explore • Double-click or double-tap to like
         </p>
       </div>
 
       {/* Hidden Image Preloader — all project images cached eagerly */}
       <div className="hidden" aria-hidden="true">
-        {PROJECTS.map((p) => (
+        {PROJECTS.filter((p) => Boolean(p.image)).map((p) => (
           <Image
             key={`preload-${p.id}`}
             src={p.image}
@@ -318,7 +321,7 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
           <button
             type="button"
             onClick={goPrev}
-            className="hidden md:flex absolute -left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-slate-900/90 border border-slate-700/80 hover:border-blue-500/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
+            className="hidden md:flex absolute -left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#0e0e14]/90 border border-slate-800 hover:border-[#e11d2a]/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
             aria-label="Previous project (ArrowLeft)"
             title="Previous (ArrowLeft)"
           >
@@ -331,7 +334,7 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
           <button
             type="button"
             onClick={goNext}
-            className="hidden md:flex absolute -right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-slate-900/90 border border-slate-700/80 hover:border-blue-500/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
+            className="hidden md:flex absolute -right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#0e0e14]/90 border border-slate-800 hover:border-[#e11d2a]/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
             aria-label="Next project (ArrowRight)"
             title="Next (ArrowRight)"
           >
@@ -355,18 +358,20 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
                 opacity: 0.35,
                 zIndex: 1,
                 border: "1px solid rgba(255, 255, 255, 0.08)",
-                background: "#020617",
+                background: "#08080a",
               }}
               aria-hidden="true"
             >
-              <Image
-                src={PROJECTS[currentIndex + 2].image}
-                alt=""
-                fill
-                className="object-cover object-top"
-                sizes="(max-width: 768px) 100vw, 1152px"
-              />
-              <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px]" />
+              {PROJECTS[currentIndex + 2].image && (
+                <Image
+                  src={PROJECTS[currentIndex + 2].image}
+                  alt=""
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 768px) 100vw, 1152px"
+                />
+              )}
+              <div className="absolute inset-0 bg-[#08080a]/70 backdrop-blur-[2px]" />
             </div>
           )}
 
@@ -379,19 +384,21 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
                 opacity: 0.65,
                 zIndex: 2,
                 border: "1px solid rgba(255, 255, 255, 0.12)",
-                background: "#020617",
+                background: "#08080a",
               }}
               onClick={goNext}
               aria-hidden="true"
             >
-              <Image
-                src={PROJECTS[currentIndex + 1].image}
-                alt=""
-                fill
-                className="object-cover object-top"
-                sizes="(max-width: 768px) 100vw, 1152px"
-              />
-              <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[1px]" />
+              {PROJECTS[currentIndex + 1].image && (
+                <Image
+                  src={PROJECTS[currentIndex + 1].image}
+                  alt=""
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 768px) 100vw, 1152px"
+                />
+              )}
+              <div className="absolute inset-0 bg-[#08080a]/50 backdrop-blur-[1px]" />
             </div>
           )}
 
@@ -406,19 +413,27 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
                 animate="center"
                 exit="exit"
                 onClick={handleCardClick}
-                className="absolute inset-0 rounded-2xl overflow-hidden bg-slate-950 cursor-pointer shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-slate-800/90"
+                className="absolute inset-0 rounded-2xl overflow-hidden bg-[#0a0a0f] cursor-pointer shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-slate-800/90"
                 style={{ zIndex: 10 }}
               >
-                {/* Screenshot Image — fills the entire card */}
+                {/* Screenshot Image — fills the entire card, or graceful dark grid fallback */}
                 <div className="relative w-full h-full">
-                  <Image
-                    src={activeProject.image}
-                    alt={activeProject.title}
-                    fill
-                    priority
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 100vw, 1152px"
-                  />
+                  {activeProject.image ? (
+                    <Image
+                      src={activeProject.image}
+                      alt={activeProject.title}
+                      fill
+                      priority
+                      className="object-cover object-top"
+                      sizes="(max-width: 768px) 100vw, 1152px"
+                    />
+                  ) : (
+                    <div className="w-full h-full grid-bg bg-[#0a0a10] flex items-center justify-center p-8 text-center">
+                      <span className="text-3xl md:text-5xl font-bold text-slate-700/70 tracking-tight font-mono">
+                        {activeProject.title}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Top-right: Counter Pill only — no progress bars obscuring the image */}
@@ -473,7 +488,7 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
                 <div
                   className="absolute inset-x-0 bottom-0 z-20"
                   style={{
-                    background: 'linear-gradient(to top, rgba(2,6,23,0.95) 0%, rgba(2,6,23,0.85) 50px, rgba(2,6,23,0.4) 80px, transparent 120px)',
+                    background: 'linear-gradient(to top, rgba(8,8,10,0.96) 0%, rgba(8,8,10,0.85) 50px, rgba(8,8,10,0.4) 80px, transparent 120px)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -592,15 +607,17 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
               </button>
 
               {/* Cover Image */}
-              <div className="vault-sheet-cover">
-                <Image
-                  src={selectedProject.image}
-                  alt={selectedProject.title}
-                  fill
-                  className="vault-card-img"
-                  sizes="(max-width: 768px) 100vw, 800px"
-                />
-              </div>
+              {selectedProject.image && (
+                <div className="vault-sheet-cover">
+                  <Image
+                    src={selectedProject.image}
+                    alt={selectedProject.title}
+                    fill
+                    className="vault-card-img"
+                    sizes="(max-width: 768px) 100vw, 800px"
+                  />
+                </div>
+              )}
 
               {/* Content */}
               <div className="vault-sheet-body">

@@ -31,8 +31,8 @@ export const profileSchema = z.object({
   }).default({ title: "", description: "", ogImage: "" }),
   socialLinks: z.array(socialLinkSchema).default([]),
   traveller: z.object({
-    enabled: z.boolean().default(false),
-  }).default({ enabled: false }),
+    enabled: z.boolean().default(true),
+  }).default({ enabled: true }),
 });
 
 /* ------------------------------------------------------------------ */

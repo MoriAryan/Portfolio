@@ -2,46 +2,27 @@
 
 import React, { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import {
-  Github,
-  Linkedin,
-  Mail,
-  Code,
-  ExternalLink,
-  ChevronDown,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Image from "next/image";
-
-interface SocialLink {
-  platform: string;
-  url: string;
-  displayText?: string;
-  icon?: string;
-  visible?: boolean;
-}
+import CompanionTraveller from "./CompanionTraveller";
 
 interface HeroWallProps {
   profile: {
     name?: string;
     role?: string;
+    heroText?: string;
     currentFocus?: string;
+    bio?: string;
     email?: string;
-    socialLinks?: SocialLink[];
   };
+  showCompanion?: boolean;
 }
 
-const SOCIAL_ICON_MAP: Record<string, React.ReactNode> = {
-  github: <Github size={18} />,
-  linkedin: <Linkedin size={18} />,
-  mail: <Mail size={18} />,
-  code: <Code size={18} />,
-};
-
-export default function HeroWall({ profile }: HeroWallProps) {
+export default function HeroWall({ profile, showCompanion = true }: HeroWallProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
 
-  // Scroll tracking: gracefully fades and recedes the background seal
+  // Scroll tracking: gracefully fades and recedes background seal and hero content
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
@@ -53,16 +34,16 @@ export default function HeroWall({ profile }: HeroWallProps) {
     restDelta: 0.001,
   });
 
-  // Background logo scroll fade
-  const logoScale = useTransform(smoothProgress, [0, 0.7, 1], [1, 0.88, 0.75]);
-  const logoOpacity = useTransform(smoothProgress, [0, 0.55, 1], [0.18, 0.08, 0]);
-  const logoY = useTransform(smoothProgress, [0, 1], [0, -60]);
+  // Background logo scroll motion
+  const logoScale = useTransform(smoothProgress, [0, 0.7, 1], [1, 0.9, 0.8]);
+  const logoOpacity = useTransform(smoothProgress, [0, 0.6, 1], [0.14, 0.05, 0]);
+  const logoY = useTransform(smoothProgress, [0, 1], [0, -50]);
 
   // Foreground content scroll fade
-  const contentOpacity = useTransform(smoothProgress, [0, 0.5], [1, 0]);
-  const contentY = useTransform(smoothProgress, [0, 0.5], [0, -30]);
+  const contentOpacity = useTransform(smoothProgress, [0, 0.55], [1, 0]);
+  const contentY = useTransform(smoothProgress, [0, 0.55], [0, -25]);
 
-  // Subtle pointer spotlight on the wall
+  // Subtle pointer illumination on the wall
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -71,30 +52,28 @@ export default function HeroWall({ profile }: HeroWallProps) {
     setMousePos({ x, y });
   };
 
-  const socials = (profile.socialLinks || []).filter((s) => s.visible !== false);
-
   return (
     <header
       id="intro"
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-[92svh] flex flex-col justify-center items-center px-6 overflow-hidden pt-16 selection:bg-[#e11d2a]/30"
+      className="relative min-h-[92svh] flex items-center justify-center px-6 sm:px-10 md:px-12 overflow-hidden pt-24 pb-16 selection:bg-[#e11d2a]/30"
     >
       {/* 1. Dark Textured Wall Background */}
-      <div className="absolute inset-0 bg-[#08080a] grid-bg opacity-70" />
+      <div className="absolute inset-0 bg-[#08080a] grid-bg opacity-60" />
 
-      {/* 2. Soft, subtle pointer illumination (not blinding) */}
+      {/* 2. Soft, subtle pointer illumination on the wall */}
       <div
         className="absolute inset-0 pointer-events-none transition-opacity duration-300"
         style={{
-          background: `radial-gradient(700px circle at ${mousePos.x}% ${mousePos.y}%, rgba(225, 29, 42, 0.05), transparent 75%)`,
+          background: `radial-gradient(750px circle at ${mousePos.x}% ${mousePos.y}%, rgba(225, 29, 42, 0.06), transparent 75%)`,
         }}
       />
 
       {/* 3. Deep Atmospheric Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_30%,#08080a_85%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_35%,#08080a_85%)]" />
 
-      {/* 4. THE CBI OFFICE WALL SEAL — Subtle, brooding, authoritative watermark */}
+      {/* 4. THE CBI OFFICE WALL SEAL — Atmospheric, subtle background watermark */}
       <motion.div
         style={{
           scale: logoScale,
@@ -103,130 +82,130 @@ export default function HeroWall({ profile }: HeroWallProps) {
         }}
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 select-none flex items-center justify-center"
       >
-        <div className="relative w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] md:w-[620px] md:h-[620px]">
+        <div className="relative w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] md:w-[580px] md:h-[580px]">
           <Image
             src="/logo.png"
             alt="Mori Aryan Background Seal"
             fill
             priority
-            sizes="(max-width: 768px) 360px, (max-width: 1200px) 500px, 620px"
-            className="object-contain filter grayscale-[20%] contrast-125"
+            sizes="(max-width: 768px) 340px, (max-width: 1200px) 480px, 580px"
+            className="object-contain filter grayscale-[15%] contrast-125"
           />
         </div>
       </motion.div>
 
-      {/* 5. FOREGROUND CONTENT — High contrast, crisp, and human */}
+      {/* 5. HERO STAGE — Balanced 2-Column Handcrafted Layout */}
       <motion.div
         style={{
           opacity: contentOpacity,
           y: contentY,
         }}
-        className="relative z-10 max-w-3xl text-center flex flex-col items-center"
+        className={`relative z-10 w-full mx-auto ${
+          showCompanion
+            ? "max-w-6xl grid lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+            : "max-w-3xl flex flex-col items-center text-center"
+        }`}
       >
-        {/* Natural Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#111116]/80 border border-slate-800 text-slate-300 text-xs font-mono mb-6 backdrop-blur-md"
+        {/* LEFT COLUMN: Clean, Authoritative, Readable Typography */}
+        <div
+          className={
+            showCompanion
+              ? "lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left"
+              : "flex flex-col items-center text-center"
+          }
         >
-          <span className="w-2 h-2 rounded-full bg-[#e11d2a] live-dot" />
-          <span>SVNIT Surat</span>
-          <span className="text-slate-600">•</span>
-          <span>B.Tech Computer Science</span>
-        </motion.div>
+          {/* Status Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#12121a]/80 border border-slate-800 text-xs text-slate-300 font-mono mb-5 shadow-sm"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#e11d2a] animate-pulse" />
+            <span>SVNIT SURAT • RESEARCH & SYSTEMS</span>
+          </motion.div>
 
-        {/* Crisp Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.08 }}
-          className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-white uppercase mb-4 leading-none"
-        >
-          {profile.name || "MORI ARYAN"}
-        </motion.h1>
+          {/* Refined, Readable Name — Human Scale, NOT Giant Awkward Billboard */}
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white mb-3 leading-[1.08]"
+          >
+            {profile.name || "Mori Aryan"}
+          </motion.h1>
 
-        {/* Clear, Personal Role Statement */}
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.16 }}
-          className="text-lg sm:text-xl text-slate-300 max-w-xl mb-4 font-normal leading-relaxed"
-        >
-          {profile.role || "Full Stack Developer & AI Researcher"}
-        </motion.p>
+          {/* Clear Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-lg sm:text-xl md:text-2xl font-medium text-slate-200 tracking-tight mb-4"
+          >
+            {profile.role || profile.heroText || "Software Systems Engineer & ML Researcher"}
+          </motion.p>
 
-        {/* Current Focus Highlight */}
-        {profile.currentFocus && (
+          {/* Human, Punchy Narrative (Uncluttered, No Corporate Resume Fluff) */}
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.22 }}
-            className="text-xs sm:text-sm text-slate-400 font-mono mb-8 max-w-lg"
+            transition={{ duration: 0.6, delay: 0.18 }}
+            className="text-sm sm:text-base text-slate-400 font-normal max-w-xl leading-relaxed mb-7"
           >
-            Currently working on:{" "}
-            <span className="text-slate-200">{profile.currentFocus}</span>
+            {profile.bio ||
+              "Undergraduate at SVNIT Surat. Engineering full-stack architectures and training transformer-based hyperspectral image super-resolution models with ISRO."}
           </motion.p>
-        )}
 
-        {/* Clean Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.28 }}
-          className="flex flex-wrap items-center justify-center gap-3 mb-8"
-        >
-          <a
-            href="#projects"
-            className="px-6 py-2.5 rounded-lg bg-[#e11d2a] hover:bg-[#ff2a3b] text-white font-medium text-sm transition-all shadow-[0_0_20px_rgba(225,29,42,0.35)] hover:-translate-y-0.5"
+          {/* Focused, Purposeful Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.24 }}
+            className={`flex flex-wrap items-center justify-center ${
+              showCompanion ? "lg:justify-start" : ""
+            } gap-3.5 mb-6`}
           >
-            View Projects
-          </a>
-          <a
-            href="#vault"
-            className="px-6 py-2.5 rounded-lg bg-[#14141c] border border-slate-700/80 hover:border-slate-500 text-slate-200 font-medium text-sm transition-all hover:bg-[#1a1a24] hover:-translate-y-0.5"
-          >
-            Project Vault
-          </a>
-          <a
-            href="/resume"
-            className="px-5 py-2.5 rounded-lg bg-[#0e0e13] border border-slate-800 hover:border-slate-600 text-slate-300 text-sm font-mono transition-all hover:text-white hover:-translate-y-0.5"
-          >
-            Resume
-          </a>
-        </motion.div>
-
-        {/* Clean Social Badges */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.35 }}
-          className="flex items-center justify-center gap-2"
-        >
-          {socials.map((s, i) => (
             <a
-              key={i}
-              href={s.url}
-              target={s.platform === "Email" ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              className="p-2.5 rounded-lg bg-[#121218]/90 border border-slate-800 hover:border-slate-600 text-slate-400 hover:text-white transition-all hover:scale-105"
-              title={s.displayText || s.platform}
+              href="#projects"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e11d2a] hover:bg-[#ff2a3b] text-white font-medium text-sm transition-all shadow-[0_0_24px_rgba(225,29,42,0.4)] hover:-translate-y-0.5 active:translate-y-0"
             >
-              {SOCIAL_ICON_MAP[s.icon?.toLowerCase() || s.platform?.toLowerCase()] || (
-                <ExternalLink size={17} />
-              )}
+              <span>Explore Projects</span>
+              <ArrowRight size={15} />
             </a>
-          ))}
-        </motion.div>
-      </motion.div>
 
-      {/* 6. Subtle Scroll Down Cue */}
-      <motion.div
-        animate={{ y: [0, 6, 0] }}
-        transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
-        className="absolute bottom-5 flex flex-col items-center gap-1 text-slate-500 pointer-events-none select-none"
-      >
-        <ChevronDown size={18} className="text-slate-500" />
+            <a
+              href="#contact"
+              className="px-5 py-3 rounded-xl bg-[#111116] border border-slate-800 hover:border-slate-600 text-slate-300 font-medium text-sm transition-all hover:text-white hover:-translate-y-0.5 active:translate-y-0"
+            >
+              Get in Touch
+            </a>
+          </motion.div>
+
+          {/* Real-time Focus Indicator (editable from Admin) */}
+          {profile.currentFocus && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.32 }}
+              className="flex items-center gap-2 text-xs font-mono text-slate-400"
+            >
+              <Sparkles size={13} className="text-[#e11d2a]" />
+              <span>Currently: {profile.currentFocus}</span>
+            </motion.div>
+          )}
+        </div>
+
+        {/* RIGHT COLUMN: The Companion Clone Battlestation (5 cols) */}
+        {showCompanion && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 flex justify-center lg:justify-end"
+          >
+            <CompanionTraveller mode="hero" />
+          </motion.div>
+        )}
       </motion.div>
     </header>
   );

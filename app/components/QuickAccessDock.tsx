@@ -27,47 +27,58 @@ interface QuickAccessDockProps {
     platform: string;
     url: string;
     displayText?: string;
+    visible?: boolean;
   }>;
 }
 
 export default function QuickAccessDock({ email, socials = [] }: QuickAccessDockProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const githubUrl =
-    socials.find((s) => s.platform?.toLowerCase() === "github")?.url ||
-    "https://github.com/MoriAryan";
-  const linkedinUrl =
-    socials.find((s) => s.platform?.toLowerCase() === "linkedin")?.url ||
-    "https://linkedin.com/in/mori-aryan";
-  const leetcodeUrl =
-    socials.find((s) => s.platform?.toLowerCase() === "leetcode" || s.platform?.toLowerCase() === "code")?.url ||
-    "https://leetcode.com";
+  const findSocial = (name: string) =>
+    socials.find((s) => s.platform?.toLowerCase() === name && s.visible !== false);
+
+  const github = findSocial("github");
+  const linkedin = findSocial("linkedin");
+  const leetcode = findSocial("leetcode") || findSocial("code");
+  const codeforces = findSocial("codeforces");
 
   const items: DockItem[] = [
     {
       id: "github",
       label: "GitHub",
-      sublabel: "Source Repositories",
+      sublabel: github?.displayText || "Source Repositories",
       icon: <Github size={20} />,
-      url: githubUrl,
+      url: github?.url || "https://github.com/MoriAryan",
       isExternal: true,
     },
     {
       id: "linkedin",
       label: "LinkedIn",
-      sublabel: "Professional Profile",
+      sublabel: linkedin?.displayText || "Professional Profile",
       icon: <Linkedin size={20} />,
-      url: linkedinUrl,
+      url: linkedin?.url || "https://linkedin.com/in/moriaryan",
       isExternal: true,
     },
     {
       id: "leetcode",
       label: "LeetCode",
-      sublabel: "400+ Solved",
+      sublabel: leetcode?.displayText || "400+ Solved",
       icon: <Code2 size={20} />,
-      url: leetcodeUrl,
+      url: leetcode?.url || "https://leetcode.com/moriaryan",
       isExternal: true,
     },
+    ...(codeforces?.url
+      ? [
+          {
+            id: "codeforces",
+            label: "Codeforces",
+            sublabel: codeforces.displayText || "Competitive Programming",
+            icon: <Code2 size={20} />,
+            url: codeforces.url,
+            isExternal: true,
+          },
+        ]
+      : []),
     {
       id: "email",
       label: "Email",

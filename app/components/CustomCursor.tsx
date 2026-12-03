@@ -83,7 +83,7 @@ export default function CustomCursor() {
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
       {/* Central Crimson Laser Dot */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-[#ff2a3b] shadow-[0_0_8px_#ff2a3b]"
+        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-[#ff2a3b] shadow-[0_0_12px_#ff2a3b,0_0_22px_rgba(255,42,59,0.7)]"
         style={{
           x: mouseX,
           y: mouseY,
@@ -108,14 +108,14 @@ export default function CustomCursor() {
           width: isHovered ? 44 : isClicked ? 22 : 30,
           height: isHovered ? 44 : isClicked ? 22 : 30,
           borderColor: isHovered
-            ? "rgba(255, 42, 59, 0.85)"
-            : "rgba(225, 29, 42, 0.4)",
+            ? "rgba(255, 42, 59, 0.95)"
+            : "rgba(225, 29, 42, 0.65)",
           backgroundColor: isHovered
-            ? "rgba(225, 29, 42, 0.08)"
+            ? "rgba(225, 29, 42, 0.12)"
             : "transparent",
           boxShadow: isHovered
-            ? "0 0 20px rgba(225, 29, 42, 0.35)"
-            : "0 0 6px rgba(225, 29, 42, 0.15)",
+            ? "0 0 26px rgba(255, 42, 59, 0.6)"
+            : "0 0 14px rgba(225, 29, 42, 0.35)",
         }}
         transition={{
           type: "spring",
@@ -127,7 +127,7 @@ export default function CustomCursor() {
           className={`w-full h-full rounded-full border transition-all duration-150 ${
             isHovered
               ? "border-[#ff2a3b] border-dashed animate-[spin_10s_linear_infinite]"
-              : "border-[#e11d2a]/50"
+              : "border-[#e11d2a]/70"
           }`}
         />
       </motion.div>

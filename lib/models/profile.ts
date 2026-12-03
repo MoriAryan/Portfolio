@@ -24,7 +24,7 @@ const seoSchema = new Schema(
 
 const travellerSchema = new Schema(
   {
-    enabled: { type: Boolean, default: false },
+    enabled: { type: Boolean, default: true },
   },
   { _id: false }
 );

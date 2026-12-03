@@ -25,7 +25,7 @@ export const FALLBACK_PROFILE = {
     { platform: "LinkedIn", url: "https://linkedin.com/in/moriaryan", displayText: "moriaryan", icon: "linkedin", visible: true },
     { platform: "Email", url: "mailto:moriaryan2024@gmail.com", displayText: "moriaryan2024@gmail.com", icon: "mail", visible: true },
   ],
-  traveller: { enabled: false },
+  traveller: { enabled: true },
 };
 
 export const FALLBACK_EXPERIENCES = [

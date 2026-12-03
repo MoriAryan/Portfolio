@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Github,
@@ -29,7 +29,7 @@ import type { VaultProject } from "./ProjectVault";
 import HeroWall from "./HeroWall";
 import CustomCursor from "./CustomCursor";
 import ProjectChapterModal from "./ProjectChapterModal";
-import JourneyTraveler from "./JourneyTraveler";
+import CompanionTraveller from "./CompanionTraveller";
 import QuickAccessDock from "./QuickAccessDock";
 
 /* ------------------------------------------------------------------ */
@@ -160,14 +160,54 @@ export default function Portfolio({
 }: PortfolioProps) {
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<AnyData | null>(null);
+  const [activeSection, setActiveSection] = useState<string>("intro");
+  const showCompanion = profile?.traveller?.enabled !== false;
+
+  // Track active section for the companion traveller
+  useEffect(() => {
+    const sectionIds = [
+      "intro",
+      "education",
+      "experience",
+      "projects",
+      "skills",
+      "achievements",
+      "positions",
+      "vault",
+      "contact",
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      {
+        rootMargin: "-20% 0px -40% 0px",
+        threshold: 0.1,
+      }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="portfolio-root min-h-screen bg-[#08080a] text-slate-200 selection:bg-[#e11d2a]/30 font-sans relative">
       {/* Custom Tactical Cursor */}
       <CustomCursor />
 
-      {/* Subtle Journey Traveler */}
-      <JourneyTraveler />
+      {/* Intelligent Scrolling Companion Traveller */}
+      {showCompanion && (
+        <CompanionTraveller mode="rail" activeSection={activeSection} />
+      )}
 
       {/* Project Chapter Deep-Dive Modal */}
       <ProjectChapterModal
@@ -231,7 +271,7 @@ export default function Portfolio({
       {/* ============================================================ */}
       {/* 1. HERO — Introduction with subtle background seal           */}
       {/* ============================================================ */}
-      <HeroWall profile={profile} />
+      <HeroWall profile={profile} showCompanion={showCompanion} />
 
       {/* ============================================================ */}
       {/* 2. EDUCATION                                                 */}
@@ -268,8 +308,11 @@ export default function Portfolio({
                   {edu.institution}
                 </h3>
                 <p className="text-sm text-slate-300 mb-2">{edu.degree}</p>
-                {edu.field && (
-                  <p className="text-xs text-slate-400">Major: {edu.field}</p>
+                {edu.cgpa && (
+                  <p className="text-xs font-mono text-[#ff4d5a] mb-1">Score / CGPA: {edu.cgpa}</p>
+                )}
+                {edu.description && (
+                  <p className="text-xs text-slate-400 leading-relaxed">{edu.description}</p>
                 )}
               </div>
             </motion.div>
@@ -400,10 +443,21 @@ export default function Portfolio({
                     {exp.period}
                   </span>
                 </div>
-                {exp.description && (
-                  <p className="text-sm text-slate-400 mt-2 leading-relaxed">
-                    {exp.description}
-                  </p>
+                {Array.isArray(exp.description) ? (
+                  <ul className="space-y-1.5 mt-3">
+                    {exp.description.map((bullet: string, bIdx: number) => (
+                      <li key={bIdx} className="text-sm text-slate-400 flex items-start gap-2">
+                        <span className="text-[#e11d2a] mt-0.5 shrink-0">▸</span>
+                        <span className="leading-relaxed">{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  exp.description && (
+                    <p className="text-sm text-slate-400 mt-2 leading-relaxed">
+                      {exp.description}
+                    </p>
+                  )
                 )}
               </motion.div>
             ))}

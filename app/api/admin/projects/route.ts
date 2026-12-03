@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminHandler, parseBody } from "@/lib/admin-helpers";
 import { Project } from "@/lib/models";
 import { projectSchema } from "@/lib/validations";
@@ -29,6 +30,11 @@ export async function POST(request: Request) {
     }
 
     const item = await Project.create(data);
+    try {
+      revalidatePath("/");
+    } catch {
+      // Ignore during test contexts
+    }
     return NextResponse.json(item.toObject(), { status: 201 });
   });
 }

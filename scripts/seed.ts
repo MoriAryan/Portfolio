@@ -62,7 +62,7 @@ async function seed() {
           { platform: "Codeforces", url: "https://codeforces.com/profile/moriaryan", displayText: "", icon: "code", visible: true },
           { platform: "Email", url: "mailto:moriaryan2024@gmail.com", displayText: "moriaryan2024@gmail.com", icon: "mail", visible: true },
         ],
-        traveller: { enabled: false },
+        traveller: { enabled: true },
       },
     },
     { upsert: true, new: true }

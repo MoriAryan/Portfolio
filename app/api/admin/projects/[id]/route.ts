@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { adminHandler, parseBody } from "@/lib/admin-helpers";
 import { Project } from "@/lib/models";
 import { projectSchema } from "@/lib/validations";
@@ -12,6 +13,11 @@ export async function GET(
     const { id } = await params;
     const item = await Project.findById(id).lean();
     if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    try {
+      revalidatePath("/");
+    } catch {
+      // Ignore during test contexts
+    }
     return NextResponse.json(item);
   });
 }
@@ -47,6 +53,11 @@ export async function PUT(
     ).lean();
 
     if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    try {
+      revalidatePath("/");
+    } catch {
+      // Ignore during test contexts
+    }
     return NextResponse.json(item);
   });
 }
@@ -60,6 +71,11 @@ export async function DELETE(
     const { id } = await params;
     const item = await Project.findByIdAndDelete(id).lean();
     if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    try {
+      revalidatePath("/");
+    } catch {
+      // Ignore during test contexts
+    }
     return NextResponse.json({ success: true });
   });
 }

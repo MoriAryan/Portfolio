@@ -12,7 +12,6 @@ import {
   Wrench,
   Trophy,
   Shield,
-  LayoutGrid,
   LogOut,
   Plus,
   Pencil,
@@ -41,8 +40,7 @@ type TabKey =
   | "projects"
   | "skills"
   | "achievements"
-  | "positions"
-  | "sections";
+  | "positions";
 
 interface TabConfig {
   key: TabKey;
@@ -59,7 +57,6 @@ const TABS: TabConfig[] = [
   { key: "skills", label: "Skills", icon: <Wrench size={18} />, endpoint: "/api/admin/skills" },
   { key: "achievements", label: "Achievements", icon: <Trophy size={18} />, endpoint: "/api/admin/achievements" },
   { key: "positions", label: "Positions", icon: <Shield size={18} />, endpoint: "/api/admin/positions" },
-  { key: "sections", label: "Sections", icon: <LayoutGrid size={18} />, endpoint: "/api/admin/sections" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -208,16 +205,43 @@ function ProfileEditor() {
     apiFetch("/api/admin/profile").then(setData).catch(() => setData({}));
   }, []);
 
-  const update = (key: string, value: string) =>
+  const update = (key: string, value: unknown) =>
     setData((prev: Record<string, unknown>) => ({ ...prev, [key]: value }));
+
+  const updateSeo = (key: string, value: string) =>
+    setData((prev: Record<string, any>) => ({
+      ...prev,
+      seo: { ...(prev?.seo || {}), [key]: value },
+    }));
+
+  const updateSocial = (idx: number, key: string, value: unknown) => {
+    const links = [...(data?.socialLinks || [])];
+    links[idx] = { ...links[idx], [key]: value };
+    update("socialLinks", links);
+  };
+
+  const addSocial = () => {
+    const links = [...(data?.socialLinks || [])];
+    links.push({ platform: "", url: "https://", displayText: "", icon: "code", visible: true });
+    update("socialLinks", links);
+  };
+
+  const removeSocial = (idx: number) => {
+    const links = [...(data?.socialLinks || [])];
+    links.splice(idx, 1);
+    update("socialLinks", links);
+  };
 
   const save = async () => {
     setSaving(true);
     setStatus({ msg: "", type: "success" });
     try {
+      const cleanLinks = (data?.socialLinks || []).filter(
+        (l: any) => l.platform?.trim() && l.url?.trim()
+      );
       await apiFetch("/api/admin/profile", {
         method: "PUT",
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, socialLinks: cleanLinks }),
       });
       setStatus({ msg: "Profile saved & website updated!", type: "success" });
     } catch (e) {
@@ -232,12 +256,62 @@ function ProfileEditor() {
     <div className="space-y-6 max-w-2xl bg-[#0e0e14] p-6 rounded-2xl border border-slate-800">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input label="Name" value={data.name || ""} onChange={(v) => update("name", v)} />
-        <Input label="Role" value={data.role || ""} onChange={(v) => update("role", v)} />
+        <Input label="Role / Subtitle" value={data.role || ""} onChange={(v) => update("role", v)} />
       </div>
-      <Input label="Current Focus" value={data.currentFocus || ""} onChange={(v) => update("currentFocus", v)} />
+      <Input label="Current Focus (Hero live status line)" value={data.currentFocus || ""} onChange={(v) => update("currentFocus", v)} placeholder="e.g. Transformer SR & Distributed Systems" />
       <Input label="Bio" value={data.bio || ""} onChange={(v) => update("bio", v)} textarea />
-      <Input label="Contact Email" value={data.email || ""} onChange={(v) => update("email", v)} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Input label="Contact Email" value={data.email || ""} onChange={(v) => update("email", v)} />
+        <Input label="Phone (optional)" value={data.phone || ""} onChange={(v) => update("phone", v)} />
+      </div>
       <Input label="Resume URL (Google Drive / direct link)" value={data.resumeUrl || ""} onChange={(v) => update("resumeUrl", v)} />
+
+      {/* Companion Clone & Rail Toggle */}
+      <div className="pt-2 border-t border-slate-800">
+        <Toggle
+          label="Show Companion Clone & Scroll Rail"
+          checked={data.traveller?.enabled !== false}
+          onChange={(v) => update("traveller", { enabled: v })}
+        />
+      </div>
+
+      {/* SEO Metadata */}
+      <div className="pt-4 border-t border-slate-800 space-y-3">
+        <h3 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">SEO Metadata</h3>
+        <Input label="Page Title" value={data.seo?.title || ""} onChange={(v) => updateSeo("title", v)} />
+        <Input label="Meta Description" value={data.seo?.description || ""} onChange={(v) => updateSeo("description", v)} textarea />
+      </div>
+
+      {/* Social Links */}
+      <div className="pt-4 border-t border-slate-800 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">Social & Coding Links</h3>
+          <Btn onClick={addSocial} variant="ghost" size="sm">
+            <Plus size={12} /> Add Link
+          </Btn>
+        </div>
+        <div className="space-y-2.5">
+          {(data.socialLinks || []).map((link: any, idx: number) => (
+            <div key={idx} className="p-3 rounded-xl bg-[#121218] border border-slate-800 space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Input label="Platform" value={link.platform || ""} onChange={(v) => updateSocial(idx, "platform", v)} placeholder="GitHub, LeetCode..." />
+                <Input label="Display Text" value={link.displayText || ""} onChange={(v) => updateSocial(idx, "displayText", v)} placeholder="400+ solved" />
+                <Input label="URL" value={link.url || ""} onChange={(v) => updateSocial(idx, "url", v)} placeholder="https://..." />
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <Toggle label="Visible in Dock" checked={link.visible !== false} onChange={(v) => updateSocial(idx, "visible", v)} />
+                <button
+                  type="button"
+                  onClick={() => removeSocial(idx)}
+                  className="text-xs text-slate-500 hover:text-red-400 font-mono cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="flex items-center gap-3 pt-2">
         <Btn onClick={save} disabled={saving}>
@@ -264,8 +338,9 @@ interface FieldDef {
 const EDUCATION_FIELDS: FieldDef[] = [
   { key: "institution", label: "Institution", type: "text" },
   { key: "degree", label: "Degree / Standard", type: "text" },
-  { key: "field", label: "Field of Study", type: "text" },
   { key: "period", label: "Period", type: "text", placeholder: "2024 - 2028" },
+  { key: "cgpa", label: "CGPA / Score (optional)", type: "text" },
+  { key: "description", label: "Description (optional)", type: "textarea" },
   { key: "published", label: "Published", type: "toggle" },
 ];
 
@@ -276,6 +351,10 @@ const EXPERIENCE_FIELDS: FieldDef[] = [
   { key: "supervisor", label: "Supervisor", type: "text" },
   { key: "period", label: "Period", type: "text", placeholder: "Dec 2025 - Present" },
   { key: "researchTopic", label: "Research Topic", type: "text" },
+  { key: "psnr", label: "Metric: PSNR (optional)", type: "text", placeholder: "e.g. 38.4 dB" },
+  { key: "ssim", label: "Metric: SSIM (optional)", type: "text", placeholder: "e.g. 0.962" },
+  { key: "datasetSize", label: "Metric: Dataset (optional)", type: "text", placeholder: "e.g. Pavia / Chikusei" },
+  { key: "bands", label: "Metric: Spectral Bands (optional)", type: "text", placeholder: "e.g. 102 bands" },
   { key: "description", label: "Description Bullets (one per line)", type: "array" },
   { key: "isResearch", label: "Research Position", type: "toggle" },
   { key: "published", label: "Published", type: "toggle" },
@@ -322,13 +401,6 @@ const POSITION_FIELDS: FieldDef[] = [
   { key: "published", label: "Published", type: "toggle" },
 ];
 
-const SECTION_FIELDS: FieldDef[] = [
-  { key: "key", label: "Key", type: "text" },
-  { key: "displayName", label: "Display Name", type: "text" },
-  { key: "navLabel", label: "Nav Label", type: "text" },
-  { key: "visible", label: "Visible", type: "toggle" },
-];
-
 /* ------------------------------------------------------------------ */
 /*  Universal Collection & Card Editor                                 */
 /* ------------------------------------------------------------------ */
@@ -373,6 +445,12 @@ function CollectionEditor({
   const startEdit = (item: any) => {
     setEditingId(item._id);
     const initial = { ...item };
+    if (endpoint === "/api/admin/experience") {
+      initial.psnr = item.metrics?.psnr || "";
+      initial.ssim = item.metrics?.ssim || "";
+      initial.datasetSize = item.metrics?.datasetSize || "";
+      initial.bands = item.metrics?.bands || "";
+    }
     if (endpoint === "/api/admin/projects") {
       initial.howIBuiltIt = item.chapters?.howIBuiltIt || "";
       initial.theHardParts = item.chapters?.theHardParts || "";
@@ -395,6 +473,15 @@ function CollectionEditor({
     setStatus({ msg: "", type: "success" });
     try {
       const payload = { ...form };
+
+      if (endpoint === "/api/admin/experience") {
+        payload.metrics = {
+          psnr: form.psnr || "",
+          ssim: form.ssim || "",
+          datasetSize: form.datasetSize || "",
+          bands: form.bands || "",
+        };
+      }
 
       if (endpoint === "/api/admin/projects") {
         payload.chapters = {
@@ -476,6 +563,18 @@ function CollectionEditor({
     setForm((prev) => ({ ...prev, items: current }));
   };
 
+  const updateSkillProjects = (idx: number, raw: string) => {
+    const current = [...(form.items || [])];
+    current[idx] = {
+      ...current[idx],
+      projectSlugs: raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+    setForm((prev) => ({ ...prev, items: current }));
+  };
+
   if (loading) return <div className="text-slate-500 p-8 font-mono">Loading data...</div>;
 
   return (
@@ -553,32 +652,39 @@ function CollectionEditor({
                 <span className="text-[10px] text-slate-500 font-mono">Click ★ to toggle Top Skill</span>
               </div>
 
-              {/* Skill chips */}
-              <div className="flex flex-wrap gap-2">
+              {/* Skill items list with Top toggle & project linking */}
+              <div className="space-y-2">
                 {(form.items || []).map((skill: any, sIdx: number) => (
                   <div
                     key={sIdx}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all ${
+                    className={`flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono transition-all ${
                       skill.isTopSkill
-                        ? "bg-[#e11d2a]/20 border-[#e11d2a]/60 text-white"
+                        ? "bg-[#e11d2a]/15 border-[#e11d2a]/50 text-white"
                         : "bg-[#14141c] border-slate-800 text-slate-300"
                     }`}
                   >
-                    <span>{skill.name}</span>
                     <button
                       type="button"
                       onClick={() => toggleTopSkill(sIdx)}
-                      className={`cursor-pointer ml-1 text-sm ${
+                      className={`cursor-pointer text-sm shrink-0 ${
                         skill.isTopSkill ? "text-amber-400" : "text-slate-600 hover:text-slate-300"
                       }`}
                       title={skill.isTopSkill ? "Top Skill active" : "Mark as Top Skill"}
                     >
                       ★
                     </button>
+                    <span className="font-semibold min-w-[90px]">{skill.name}</span>
+                    <input
+                      type="text"
+                      value={(skill.projectSlugs || []).join(", ")}
+                      onChange={(e) => updateSkillProjects(sIdx, e.target.value)}
+                      placeholder="Project slugs (comma-separated, e.g. rabuste-coffee)"
+                      className="flex-1 min-w-[160px] px-2.5 py-1 bg-[#0b0b10] border border-slate-800 rounded text-[11px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-[#e11d2a]"
+                    />
                     <button
                       type="button"
                       onClick={() => removeSkillFromCategory(sIdx)}
-                      className="text-slate-500 hover:text-red-400 cursor-pointer ml-1 text-base leading-none"
+                      className="text-slate-500 hover:text-red-400 cursor-pointer text-base leading-none shrink-0"
                       title="Remove skill"
                     >
                       ×
@@ -946,14 +1052,6 @@ export default function AdminPage() {
               endpoint="/api/admin/positions"
               fields={POSITION_FIELDS}
               nameKey="title"
-            />
-          )}
-
-          {activeTab === "sections" && (
-            <CollectionEditor
-              endpoint="/api/admin/sections"
-              fields={SECTION_FIELDS}
-              nameKey="displayName"
             />
           )}
         </main>
