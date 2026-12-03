@@ -6,7 +6,7 @@ import { Profile } from "@/lib/models";
  * GET /resume — stable public URL that always redirects to the current resume.
  * Links printed on paper or shared never break.
  */
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await connectDB();
     const profile = await Profile.findOne().select("resumeUrl").lean();
@@ -18,6 +18,6 @@ export async function GET() {
     console.error("Resume redirect — DB error:", e);
   }
 
-  // Fallback: local PDF if DB is empty or unreachable
-  return NextResponse.redirect(new URL("/Resume.pdf", process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"), 302);
+  // Fallback: local PDF on the same origin if DB is empty or unreachable
+  return NextResponse.redirect(new URL("/Resume.pdf", request.url), 302);
 }

@@ -2,11 +2,29 @@
 
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, GitBranch, Layers, AlertCircle, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
+import { X, ExternalLink, Layers, AlertCircle, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface ProjectChapterDetails {
+  howIBuiltIt?: string;
+  theHardParts?: string;
+  result?: string;
+  whatIdChange?: string;
+}
+
+interface ProjectModalItem {
+  title: string;
+  hook?: string;
+  cover?: string;
+  year?: string;
+  status?: string;
+  problem?: string;
+  tech?: string[];
+  links?: Array<{ label: string; url: string }>;
+  chapters?: ProjectChapterDetails;
+}
+
 interface ProjectChapterModalProps {
-  project: any | null;
+  project: ProjectModalItem | null;
   onClose: () => void;
 }
 
@@ -115,9 +133,9 @@ export default function ProjectChapterModal({
             </div>
 
             {/* Tech stack */}
-            {project.tech?.length > 0 && (
+            {(project.tech?.length ?? 0) > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
-                {project.tech.map((t: string) => (
+                {(project.tech ?? []).map((t: string) => (
                   <span
                     key={t}
                     className="text-xs font-mono text-slate-300 bg-[#161622] px-2.5 py-1 rounded-md border border-slate-800"
@@ -129,9 +147,9 @@ export default function ProjectChapterModal({
             )}
 
             {/* Links */}
-            {project.links?.length > 0 && (
+            {(project.links?.length ?? 0) > 0 && (
               <div className="flex flex-wrap gap-3">
-                {project.links.map((link: { label: string; url: string }, i: number) => (
+                {(project.links ?? []).map((link: { label: string; url: string }, i: number) => (
                   <a
                     key={i}
                     href={link.url}

@@ -11,11 +11,9 @@ interface MongooseCache {
   promise: Promise<typeof mongoose> | null;
 }
 
-/* eslint-disable no-var */
 declare global {
   var mongooseCache: MongooseCache | undefined;
 }
-/* eslint-enable no-var */
 
 const cached: MongooseCache = global.mongooseCache ?? { conn: null, promise: null };
 if (!global.mongooseCache) {

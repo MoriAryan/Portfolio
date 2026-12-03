@@ -194,10 +194,37 @@ function StatusMsg({ msg, type }: { msg: string; type: "success" | "error" }) {
 /*  Profile Editor                                                     */
 /* ------------------------------------------------------------------ */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface SocialLinkItem {
+  platform: string;
+  url: string;
+  displayText?: string;
+  icon?: string;
+  visible?: boolean;
+}
+
+interface SkillItemEntry {
+  name: string;
+  isTopSkill: boolean;
+  projectSlugs: string[];
+}
+
+interface ProfileRecord {
+  name?: string;
+  role?: string;
+  heroText?: string;
+  bio?: string;
+  currentFocus?: string;
+  email?: string;
+  phone?: string;
+  resumeUrl?: string;
+  traveller?: { enabled: boolean };
+  seo?: { title?: string; description?: string; ogImage?: string };
+  socialLinks?: SocialLinkItem[];
+  [key: string]: unknown;
+}
+
 function ProfileEditor() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<ProfileRecord | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ msg: string; type: "success" | "error" }>({ msg: "", type: "success" });
 
@@ -206,11 +233,11 @@ function ProfileEditor() {
   }, []);
 
   const update = (key: string, value: unknown) =>
-    setData((prev: Record<string, unknown>) => ({ ...prev, [key]: value }));
+    setData((prev) => ({ ...(prev || {}), [key]: value }));
 
   const updateSeo = (key: string, value: string) =>
-    setData((prev: Record<string, any>) => ({
-      ...prev,
+    setData((prev) => ({
+      ...(prev || {}),
       seo: { ...(prev?.seo || {}), [key]: value },
     }));
 
@@ -237,7 +264,7 @@ function ProfileEditor() {
     setStatus({ msg: "", type: "success" });
     try {
       const cleanLinks = (data?.socialLinks || []).filter(
-        (l: any) => l.platform?.trim() && l.url?.trim()
+        (l) => l.platform?.trim() && l.url?.trim()
       );
       await apiFetch("/api/admin/profile", {
         method: "PUT",
@@ -291,7 +318,7 @@ function ProfileEditor() {
           </Btn>
         </div>
         <div className="space-y-2.5">
-          {(data.socialLinks || []).map((link: any, idx: number) => (
+          {(data.socialLinks || []).map((link: SocialLinkItem, idx: number) => (
             <div key={idx} className="p-3 rounded-xl bg-[#121218] border border-slate-800 space-y-2">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <Input label="Platform" value={link.platform || ""} onChange={(v) => updateSocial(idx, "platform", v)} placeholder="GitHub, LeetCode..." />
@@ -425,7 +452,6 @@ function CollectionEditor({
   const [newSkillText, setNewSkillText] = useState("");
 
   const load = useCallback(() => {
-    setLoading(true);
     apiFetch(endpoint)
       .then(setItems)
       .catch((e) => setStatus({ msg: (e as Error).message, type: "error" }))
@@ -433,8 +459,21 @@ function CollectionEditor({
   }, [endpoint]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    apiFetch(endpoint)
+      .then((res) => {
+        if (active) setItems(res);
+      })
+      .catch((e) => {
+        if (active) setStatus({ msg: (e as Error).message, type: "error" });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [endpoint]);
 
   const startCreate = () => {
     setEditingId("new");
@@ -654,7 +693,7 @@ function CollectionEditor({
 
               {/* Skill items list with Top toggle & project linking */}
               <div className="space-y-2">
-                {(form.items || []).map((skill: any, sIdx: number) => (
+                {((form.items as SkillItemEntry[]) || []).map((skill, sIdx: number) => (
                   <div
                     key={sIdx}
                     className={`flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono transition-all ${
@@ -785,7 +824,7 @@ function CollectionEditor({
               {/* Skills preview on category cards */}
               {endpoint === "/api/admin/skills" && Array.isArray(item.items) && item.items.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-2">
-                  {item.items.map((s: any, sIdx: number) => (
+                  {(item.items as SkillItemEntry[]).map((s, sIdx: number) => (
                     <span
                       key={sIdx}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded ${

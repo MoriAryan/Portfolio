@@ -26,6 +26,7 @@ function checkRateLimit(ip: string): boolean {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   providers: [
     Credentials({
       name: "Admin Login",

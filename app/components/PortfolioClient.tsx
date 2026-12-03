@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Github,
-  Linkedin,
   Mail,
   ExternalLink,
   Code,
@@ -18,7 +16,6 @@ import {
   Trophy,
   Briefcase,
   FlaskConical,
-  Zap,
   FileText,
   Layers,
   ChevronRight,

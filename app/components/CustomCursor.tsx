@@ -7,7 +7,6 @@ export default function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(true);
 
   // Mouse coordinates
   const mouseX = useMotionValue(-100);
@@ -19,7 +18,7 @@ export default function CustomCursor() {
   const smoothY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    // Detect touch / non-pointer device
+    // Detect touch / non-pointer device — never activate cursor listeners on touchscreens
     if (
       typeof window === "undefined" ||
       window.matchMedia("(pointer: coarse)").matches ||
@@ -28,12 +27,10 @@ export default function CustomCursor() {
       return;
     }
 
-    setIsTouchDevice(false);
-
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
     };
 
     const handleMouseDown = () => setIsClicked(true);
@@ -75,9 +72,9 @@ export default function CustomCursor() {
       document.documentElement.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("mouseover", handleOver);
     };
-  }, [mouseX, mouseY, isVisible]);
+  }, [mouseX, mouseY]);
 
-  if (isTouchDevice) return null;
+  if (!isVisible) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
