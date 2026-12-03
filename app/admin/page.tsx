@@ -895,7 +895,7 @@ export default function AdminPage() {
         </button>
         <div className="flex items-center gap-2">
           <div className="relative w-6 h-6">
-            <Image src="/logo.png" alt="Logo" fill className="object-contain" />
+            <Image src="/logo.png" alt="Logo" fill sizes="24px" className="object-contain" />
           </div>
           <span className="text-xs font-bold text-white font-mono">ADMIN CONSOLE</span>
         </div>
@@ -921,6 +921,7 @@ export default function AdminPage() {
                 src="/logo.png"
                 alt="Logo"
                 fill
+                sizes="32px"
                 className="object-contain filter drop-shadow-[0_0_8px_rgba(225,29,42,0.4)]"
               />
             </div>

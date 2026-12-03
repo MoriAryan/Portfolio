@@ -22,6 +22,7 @@ import {
   FileText,
   Layers,
   ChevronRight,
+  ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
 import ProjectVault from "./ProjectVault";
@@ -125,16 +126,16 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-10">
-      <motion.div {...fadeUp} className="flex items-center gap-2.5 mb-2">
-        <span className="w-2 h-2 rounded-full bg-[#e11d2a]" />
-        <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-          {title}
-        </h2>
-      </motion.div>
+      <motion.h2
+        {...fadeUp}
+        className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-2"
+      >
+        {title}
+      </motion.h2>
       {subtitle && (
         <motion.p
           {...fadeUp}
-          className="text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed pl-4.5"
+          className="text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed"
         >
           {subtitle}
         </motion.p>
@@ -160,43 +161,15 @@ export default function Portfolio({
 }: PortfolioProps) {
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<AnyData | null>(null);
-  const [activeSection, setActiveSection] = useState<string>("intro");
+  const [isScrolled, setIsScrolled] = useState(false);
   const showCompanion = profile?.traveller?.enabled !== false;
 
-  // Track active section for the companion traveller
+  // Reveal compact floating navigation pill only once visitor scrolls past hero
   useEffect(() => {
-    const sectionIds = [
-      "intro",
-      "education",
-      "experience",
-      "projects",
-      "skills",
-      "achievements",
-      "positions",
-      "vault",
-      "contact",
-    ];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "-20% 0px -40% 0px",
-        threshold: 0.1,
-      }
-    );
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
+    const onScroll = () => setIsScrolled(window.scrollY > 320);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -204,9 +177,9 @@ export default function Portfolio({
       {/* Custom Tactical Cursor */}
       <CustomCursor />
 
-      {/* Intelligent Scrolling Companion Traveller */}
+      {/* Quiet Bottom-Right Corner Digital Twin */}
       {showCompanion && (
-        <CompanionTraveller mode="rail" activeSection={activeSection} />
+        <CompanionTraveller dimmed={Boolean(selectedProject)} />
       )}
 
       {/* Project Chapter Deep-Dive Modal */}
@@ -216,62 +189,89 @@ export default function Portfolio({
       />
 
       {/* ============================================================ */}
-      {/* NAVBAR                                                       */}
+      {/* MINIMAL CORNER BRANDING + SCROLL-REVEAL PILL                 */}
       {/* ============================================================ */}
-      <nav className="fixed top-0 w-full z-50 backdrop-blur-md border-b border-slate-800/80 bg-[#08080a]/90">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
-          {/* OPEN, BIG LOGO in top-left */}
-          <a
-            href="#intro"
-            className="flex items-center gap-3 group select-none cursor-pointer"
-          >
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0">
-              <Image
-                src="/logo.png"
-                alt="Mori Aryan Logo"
-                fill
-                priority
-                className="object-contain filter drop-shadow-[0_0_10px_rgba(225,29,42,0.4)] group-hover:scale-105 transition-transform"
-              />
-            </div>
-            <span className="text-sm sm:text-base font-bold text-white tracking-wider font-mono">
-              MORI ARYAN
-            </span>
-          </a>
-
-          {/* Concise, Essential Navigation Links */}
-          <div className="hidden sm:flex items-center gap-7 text-xs font-medium text-slate-300">
-            <a href="#projects" className="nav-link hover:text-white transition-colors">
-              Projects
-            </a>
-            <a href="#experience" className="nav-link hover:text-white transition-colors">
-              Experience
-            </a>
-            <a href="#vault" className="nav-link hover:text-white transition-colors">
-              Vault
-            </a>
-            <a href="#contact" className="nav-link hover:text-white transition-colors">
-              Contact
-            </a>
+      <header className="fixed top-0 inset-x-0 z-50 pointer-events-none px-5 sm:px-8 h-16 flex items-center justify-between">
+        {/* Top-left floating seal (no full-width bar) */}
+        <a
+          href="#intro"
+          className="pointer-events-auto flex items-center gap-2.5 group select-none"
+        >
+          <div className="relative w-9 h-9 shrink-0">
+            <Image
+              src="/logo.png"
+              alt="Mori Aryan Logo"
+              fill
+              priority
+              sizes="36px"
+              className="object-contain filter drop-shadow-[0_0_10px_rgba(225,29,42,0.45)] group-hover:scale-105 transition-transform"
+            />
           </div>
-
-          <a
-            href="/resume"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#14141c] border border-slate-800 hover:border-[#e11d2a]/50 text-xs font-medium text-slate-200 hover:text-white transition-all shadow-sm"
+          <span
+            className={`text-xs font-bold tracking-[0.18em] font-mono text-white/90 transition-opacity duration-300 ${
+              isScrolled ? "opacity-0 sm:opacity-100" : "opacity-90"
+            }`}
           >
-            <FileText size={14} className="text-[#e11d2a]" />
-            <span>Resume</span>
-          </a>
-        </div>
-      </nav>
+            MORI ARYAN
+          </span>
+        </a>
+
+        {/* Centered compact nav capsule — appears cleanly after scrolling past Hero */}
+        <AnimatePresence>
+          {isScrolled && (
+            <motion.nav
+              initial={{ y: -16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -16, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              className="pointer-events-auto hidden md:flex items-center gap-6 px-5 py-2 rounded-full bg-[#0e0e14]/90 backdrop-blur-xl border border-slate-800/90 shadow-[0_8px_30px_rgba(0,0,0,0.65)] text-xs font-medium text-slate-300"
+            >
+              <a href="#projects" className="nav-link hover:text-white transition-colors">
+                Projects
+              </a>
+              <a href="#experience" className="nav-link hover:text-white transition-colors">
+                Experience
+              </a>
+              <a href="#vault" className="nav-link hover:text-white transition-colors">
+                Vault
+              </a>
+              <a href="#contact" className="nav-link hover:text-white transition-colors">
+                Contact
+              </a>
+              <span className="w-px h-3.5 bg-slate-800" />
+              <a
+                href="/resume"
+                className="text-[#ff4d5a] hover:text-white inline-flex items-center gap-1 font-mono transition-colors"
+              >
+                <span>Resume</span>
+                <ArrowUpRight size={12} />
+              </a>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+
+        {/* Top-right sleek inline Resume trigger (fades when centered capsule shows on desktop) */}
+        <a
+          href="/resume"
+          className={`pointer-events-auto inline-flex items-center gap-1 text-xs font-mono tracking-wider text-slate-300 hover:text-white border-b border-[#e11d2a]/60 hover:border-[#ff2a3b] pb-0.5 transition-all ${
+            isScrolled ? "md:opacity-0 md:pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <span>RESUME</span>
+          <ArrowUpRight size={13} className="text-[#e11d2a]" />
+        </a>
+      </header>
 
       {/* Interactive Quick-Access Action Dock for outside platforms */}
-      <QuickAccessDock email={profile.email} socials={profile.socialLinks} />
+      <QuickAccessDock socials={profile.socialLinks} />
 
       {/* ============================================================ */}
-      {/* 1. HERO — Introduction with subtle background seal           */}
+      {/* 1. HERO — Asymmetric editorial layout                        */}
       {/* ============================================================ */}
-      <HeroWall profile={profile} showCompanion={showCompanion} />
+      <HeroWall
+        profile={profile}
+        stats={{ projectCount: featuredProjects.length + vaultProjects.length }}
+      />
 
       {/* ============================================================ */}
       {/* 2. EDUCATION                                                 */}

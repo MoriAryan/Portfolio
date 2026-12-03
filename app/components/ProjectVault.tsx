@@ -279,23 +279,20 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
     <section
       ref={sectionRef}
       id="vault"
-      className="py-20 px-4 md:px-6 max-w-7xl mx-auto w-full scroll-mt-20"
+      className="py-20 md:py-24 px-5 md:px-8 max-w-5xl mx-auto w-full scroll-mt-20"
     >
-      {/* Section Heading aligned exactly with other portfolio sections */}
-      <div className="mb-10 max-w-5xl mx-auto">
-        <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-2 h-2 rounded-full bg-[#e11d2a]" />
-          <motion.h2
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="text-2xl md:text-3xl font-bold text-white tracking-tight"
-          >
-            Project Vault
-          </motion.h2>
-        </div>
-        <p className="text-slate-400 text-sm md:text-base pl-4.5">
-          Click the sides or swipe to explore • Double-click or double-tap to like
+      {/* Section Heading aligned cleanly with other portfolio sections */}
+      <div className="mb-8">
+        <motion.h2
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-2"
+        >
+          Project Vault
+        </motion.h2>
+        <p className="text-slate-400 text-sm md:text-base">
+          Swipe, use arrows, or double-tap any card to like
         </p>
       </div>
 
@@ -315,36 +312,36 @@ export default function ProjectVault({ projects: propProjects }: { projects?: Va
       </div>
 
       {/* Main Deck Outer Wrapper */}
-      <div className="relative w-full pt-4 pb-2">
-        {/* Left Navigation Chevron Button (Desktop) */}
+      <div className="relative w-full pt-3 pb-6">
+        {/* Left Navigation Chevron Button (Desktop — sits cleanly inside card edge) */}
         {currentIndex > 0 && (
           <button
             type="button"
             onClick={goPrev}
-            className="hidden md:flex absolute -left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#0e0e14]/90 border border-slate-800 hover:border-[#e11d2a]/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
+            className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#08080a]/80 backdrop-blur-md border border-slate-700/80 hover:border-[#e11d2a]/80 text-white shadow-xl items-center justify-center transition-all hover:scale-105 active:scale-95"
             aria-label="Previous project (ArrowLeft)"
             title="Previous (ArrowLeft)"
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={20} />
           </button>
         )}
 
-        {/* Right Navigation Chevron Button (Desktop) */}
+        {/* Right Navigation Chevron Button (Desktop — sits cleanly inside card edge) */}
         {currentIndex < totalCards - 1 && (
           <button
             type="button"
             onClick={goNext}
-            className="hidden md:flex absolute -right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#0e0e14]/90 border border-slate-800 hover:border-[#e11d2a]/80 text-white shadow-2xl items-center justify-center transition-all hover:scale-110 active:scale-95"
+            className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#08080a]/80 backdrop-blur-md border border-slate-700/80 hover:border-[#e11d2a]/80 text-white shadow-xl items-center justify-center transition-all hover:scale-105 active:scale-95"
             aria-label="Next project (ArrowRight)"
             title="Next (ArrowRight)"
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={20} />
           </button>
         )}
 
-        {/* Deck Stack Viewport */}
+        {/* Deck Stack Viewport — proportioned to show heading + card + footer bar cleanly above the dock */}
         <div
-          className="relative w-full h-[80vh] md:h-[75vh] min-h-[500px] max-h-[800px] rounded-2xl select-none"
+          className="relative w-full h-[360px] sm:h-[440px] md:h-[500px] rounded-2xl select-none"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           style={{ touchAction: "pan-y" }}
